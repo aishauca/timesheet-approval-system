@@ -1,3 +1,11 @@
+using Microsoft.EntityFrameworkCore;
+using TimesheetApp.Data;
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
+
+
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
