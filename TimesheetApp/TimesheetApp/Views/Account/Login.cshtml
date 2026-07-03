@@ -1,0 +1,19 @@
+﻿@model List<TimesheetApp.Models.AppUser>
+
+@{
+    ViewData["Title"] = "Switch user";
+}
+
+<h1>Who are you?</h1>
+<p class="text-muted">Prototype fake login — pick a user. No passwords.</p>
+
+<div class="list-group" style="max-width: 420px;">
+    @foreach (var user in Model)
+    {
+        <form asp-controller="Account" asp-action="Select" method="post" class="list-group-item d-flex justify-content-between align-items-center">
+            <input type="hidden" name="id" value="@user.Id" />
+            <span>@user.Name</span>
+            <button type="submit" class="btn btn-sm btn-primary">Log in</button>
+        </form>
+    }
+</div>
