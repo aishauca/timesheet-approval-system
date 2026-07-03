@@ -1,0 +1,34 @@
+﻿@model TimesheetApp.Models.ViewModels.TimeEntryInput
+
+@{
+    ViewData["Title"] = "Edit entry";
+}
+
+<h1>Edit entry — @Model.WorkDate.ToString("yyyy-MM-dd")</h1>
+
+<form asp-action="EditEntry" method="post" style="max-width: 420px;">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="TimesheetId" />
+
+    <div asp-validation-summary="All" class="text-danger mb-2"></div>
+
+    <div class="mb-3">
+        <label asp-for="WorkDate" class="form-label">Date</label>
+        <input asp-for="WorkDate" type="date" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="StartTime" class="form-label">Start</label>
+        <input asp-for="StartTime" type="time" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="EndTime" class="form-label">End</label>
+        <input asp-for="EndTime" type="time" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="LunchMinutes" class="form-label">Lunch (minutes)</label>
+        <input asp-for="LunchMinutes" type="number" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="My" class="btn btn-outline-secondary">Cancel</a>
+</form>

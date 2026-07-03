@@ -1,0 +1,108 @@
+﻿@model TimesheetApp.Models.Timesheet
+
+@{
+    ViewData["Title"] = $"Timesheet {Model.Year}-{Model.Month:00}";
+    var isDraft = Model.Status == TimesheetApp.Models.TimesheetStatus.Draft;
+    var totalHours = Model.Entries.Sum(e => e.HoursWorked);
+}
+
+<h1>
+    Timesheet @Model.Year-@Model.Month.ToString("00")
+    <span class="badge @(Model.Status switch
+          {
+              TimesheetApp.Models.TimesheetStatus.Draft => "bg-secondary",
+              TimesheetApp.Models.TimesheetStatus.Submitted => "bg-warning text-dark",
+              _ => "bg-success"
+          })">@Model.Status</span>
+</h1>
+
+@if (TempData["Error"] is string err)
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+<table class="table table-sm" style="max-width: 720px;">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Lunch (min)</th>
+            <th>Hours</th>
+            @if (isDraft)
+            {
+                <th></th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var e in Model.Entries)
+        {
+            <tr>
+                <td>@e.WorkDate.ToString("yyyy-MM-dd")</td>
+                <td>@e.StartTime.ToString("HH\\:mm")</td>
+                <td>@e.EndTime.ToString("HH\\:mm")</td>
+                <td>@e.LunchMinutes</td>
+                <td>@e.HoursWorked.ToString("0.##")</td>
+                @if (isDraft)
+                {
+                    <td class="text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary"
+                           asp-action="EditEntry" asp-route-id="@e.Id">Edit</a>
+                        <form asp-action="DeleteEntry" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@e.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                }
+            </tr>
+        }
+        <tr class="fw-bold">
+            <td colspan="4">Total</td>
+            <td>@totalHours.ToString("0.##")</td>
+            @if (isDraft)
+            {
+                <td></td>
+            }
+        </tr>
+    </tbody>
+</table>
+
+@if (isDraft)
+{
+    <h5>Add entry</h5>
+    <form asp-action="AddEntry" method="post" class="row g-2" style="max-width: 720px;">
+        <input type="hidden" name="TimesheetId" value="@Model.Id" />
+        <div class="col-3">
+            <label class="form-label">Date</label>
+            <input type="date" name="WorkDate" class="form-control" required />
+        </div>
+        <div class="col-2">
+            <label class="form-label">Start</label>
+            <input type="time" name="StartTime" class="form-control" value="09:00" required />
+        </div>
+        <div class="col-2">
+            <label class="form-label">End</label>
+            <input type="time" name="EndTime" class="form-control" value="18:00" required />
+        </div>
+        <div class="col-2">
+            <label class="form-label">Lunch</label>
+            <input type="number" name="LunchMinutes" class="form-control" value="60" min="0" max="480" />
+        </div>
+        <div class="col-3 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+    </form>
+
+    <form asp-action="Submit" method="post" class="mt-4">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="btn btn-success"
+                onclick="return confirm('Submit this timesheet? You cannot edit it afterwards.');">
+            Submit for approval
+        </button>
+    </form>
+}
+else
+{
+    <p class="text-muted">This sheet is @Model.Status — read-only.</p>
+}

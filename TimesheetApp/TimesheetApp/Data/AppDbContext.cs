@@ -44,5 +44,13 @@ public class AppDbContext : DbContext
             .WithMany(t => t.AuditLogs)
             .HasForeignKey(a => a.TimesheetId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Seed: fixed reference users. Explicit Ids required by HasData,
+        // and required anyway for the self-referencing SupervisorId.
+        modelBuilder.Entity<AppUser>().HasData(
+            new AppUser { Id = 1, Name = "Erlan (Supervisor)", Role = Role.Supervisor, SupervisorId = null },
+            new AppUser { Id = 2, Name = "Aigerim (Employee)", Role = Role.Employee, SupervisorId = 1 },
+            new AppUser { Id = 3, Name = "Nazgul (HR)", Role = Role.HR, SupervisorId = null }
+        );
     }
 }
