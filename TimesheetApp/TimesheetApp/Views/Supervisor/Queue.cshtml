@@ -1,0 +1,32 @@
+﻿@model List<TimesheetApp.Models.Timesheet>
+
+@{
+    ViewData["Title"] = "Approval queue";
+}
+
+<h1>Approval queue</h1>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">No submitted timesheets from your subordinates.</p>
+}
+else
+{
+    <table class="table" style="max-width: 720px;">
+        <thead>
+            <tr><th>Employee</th><th>Period</th><th>Entries</th><th>Total hours</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>@s.User.Name</td>
+                    <td>@s.Year-@s.Month.ToString("00")</td>
+                    <td>@s.Entries.Count</td>
+                    <td>@s.Entries.Sum(e => e.HoursWorked).ToString("0.##")</td>
+                    <td><a class="btn btn-sm btn-primary" asp-action="Review" asp-route-id="@s.Id">Review</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
