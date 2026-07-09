@@ -1,0 +1,51 @@
+﻿@model TimesheetApp.Models.Timesheet
+
+@{
+    ViewData["Title"] = "Timesheet history";
+}
+
+<h1>@Model.User.Name — @Model.Year-@Model.Month.ToString("00") <span class="badge bg-success">@Model.Status</span></h1>
+
+<h5 class="mt-4">Entries</h5>
+<table class="table table-sm" style="max-width: 600px;">
+    <thead>
+        <tr><th>Date</th><th>Start</th><th>End</th><th>Lunch (min)</th><th>Hours</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var e in Model.Entries)
+        {
+            <tr>
+                <td>@e.WorkDate.ToString("yyyy-MM-dd")</td>
+                <td>@e.StartTime.ToString("HH\\:mm")</td>
+                <td>@e.EndTime.ToString("HH\\:mm")</td>
+                <td>@e.LunchMinutes</td>
+                <td>@e.HoursWorked.ToString("0.##")</td>
+            </tr>
+        }
+        <tr class="fw-bold">
+            <td colspan="4">Total</td>
+            <td>@Model.Entries.Sum(e => e.HoursWorked).ToString("0.##")</td>
+        </tr>
+    </tbody>
+</table>
+
+<h5 class="mt-4">Audit history</h5>
+<table class="table table-sm" style="max-width: 720px;">
+    <thead>
+        <tr><th>When (UTC)</th><th>Who</th><th>Action</th><th>Comment</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model.AuditLogs)
+        {
+            <tr>
+                <td>@a.TimestampUtc.ToString("yyyy-MM-dd HH\\:mm")</td>
+                <td>@a.Actor.Name</td>
+                <td>@a.Action</td>
+                <td>@(a.Comment ?? "—")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Approved" class="btn btn-outline-secondary mt-2">Back</a>
+<a class="btn btn-outline-primary mt-2" asp-action="Download" asp-route-id="@Model.Id">Download CSV</a>
