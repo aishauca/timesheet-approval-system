@@ -1,0 +1,27 @@
+# Normalize line endings.
+# Git stores LF in the repository; Windows checkouts get CRLF.
+# Without this, every file edited on Windows shows as fully modified.
+* text=auto
+
+*.cs      text diff=csharp
+*.cshtml  text
+*.csproj  text
+*.slnx    text
+*.sln     text eol=crlf
+*.json    text
+*.config  text
+*.md      text
+*.css     text
+*.js      text
+*.txt     text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.dll binary
+*.exe binary
+*.pfx binary
+*.snk binary
