@@ -1,11 +1,18 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using TimesheetApp.Auth;
 using TimesheetApp.Data;
 using TimesheetApp.Models;
 using TimesheetApp.Models.ViewModels;
 
 namespace TimesheetApp.Controllers;
 
+// Every role owns a timesheet, including supervisors and HR, so this is
+// [Authorize] with no role filter: signed in is the only requirement.
+// Ownership is still enforced per-query below — the attribute answers
+// "may you be here at all", the queries answer "is this row yours".
+[Authorize]
 public class TimesheetController : Controller
 {
     private readonly AppDbContext _db;
@@ -17,7 +24,7 @@ public class TimesheetController : Controller
 
     // ---------- guards ----------
 
-    private int? CurrentUserId => HttpContext.Session.GetInt32("UserId");
+    private int? CurrentUserId => User.GetUserId();
 
     /// Loads a timesheet ONLY if it belongs to the current user AND is Draft.
     /// Returns null for any violation — callers turn null into 404/redirect.

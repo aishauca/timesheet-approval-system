@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TimesheetApp.Data;
@@ -7,6 +8,13 @@ using TimesheetApp.Models;
 
 namespace TimesheetApp.Controllers;
 
+// The old GetCurrentHrUserAsync() re-read the role from the database on every
+// action so that a stale session could not keep HR access. That rule is kept,
+// but moved: OnValidatePrincipal in Program.cs re-checks the database once per
+// request and signs the user out if the role no longer matches the cookie.
+// The check therefore happens in one place instead of being repeated in three
+// actions here — and it now protects every controller, not just this one.
+[Authorize(Roles = nameof(Role.HR))]
 public class HrController : Controller
 {
     private readonly AppDbContext _db;
@@ -16,21 +24,9 @@ public class HrController : Controller
         _db = db;
     }
 
-    // Role gate: session id -> DB user -> must be HR. Role comes from the DB, never from session.
-    private async Task<AppUser?> GetCurrentHrUserAsync()
-    {
-        var userId = HttpContext.Session.GetInt32("UserId");
-        if (userId is null) return null;
-
-        var user = await _db.Users.FindAsync(userId.Value);
-        return user?.Role == Role.HR ? user : null;
-    }
-
     // GET /Hr/Approved — read-only list of all Approved sheets
     public async Task<IActionResult> Approved()
     {
-        if (await GetCurrentHrUserAsync() is null) return NotFound();
-
         var sheets = await _db.Timesheets
             .Include(t => t.User)
             .Include(t => t.Entries)
@@ -44,8 +40,6 @@ public class HrController : Controller
     // GET /Hr/Detail/5 — entries + full audit history
     public async Task<IActionResult> Detail(int id)
     {
-        if (await GetCurrentHrUserAsync() is null) return NotFound();
-
         var sheet = await _db.Timesheets
             .Include(t => t.User)
             .Include(t => t.Entries.OrderBy(e => e.WorkDate))
@@ -61,8 +55,6 @@ public class HrController : Controller
     // GET /Hr/Download/5 — CSV export of one approved sheet
     public async Task<IActionResult> Download(int id)
     {
-        if (await GetCurrentHrUserAsync() is null) return NotFound();
-
         var sheet = await _db.Timesheets
             .Include(t => t.User)
             .Include(t => t.Entries.OrderBy(e => e.WorkDate))

@@ -30,9 +30,19 @@ namespace TimesheetApp.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("EntraObjectId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("Role")
                         .HasColumnType("int");
@@ -42,6 +52,13 @@ namespace TimesheetApp.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("EntraObjectId")
+                        .IsUnique()
+                        .HasFilter("[EntraObjectId] IS NOT NULL");
+
                     b.HasIndex("SupervisorId");
 
                     b.ToTable("Users");
@@ -50,12 +67,14 @@ namespace TimesheetApp.Migrations
                         new
                         {
                             Id = 1,
+                            Email = "erlan.demo@ucentralasia.org",
                             Name = "Erlan (Supervisor)",
                             Role = 1
                         },
                         new
                         {
                             Id = 2,
+                            Email = "aigerim.demo@ucentralasia.org",
                             Name = "Aigerim (Employee)",
                             Role = 0,
                             SupervisorId = 1
@@ -63,8 +82,25 @@ namespace TimesheetApp.Migrations
                         new
                         {
                             Id = 3,
+                            Email = "nazgul.demo@ucentralasia.org",
                             Name = "Nazgul (HR)",
                             Role = 2
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Email = "aisha.toichieva@ucentralasia.org",
+                            Name = "Aisha Toichieva",
+                            Role = 0,
+                            SupervisorId = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Email = "timesheet.test@aishatoichievagmail.onmicrosoft.com",
+                            Name = "Timesheet Test (SSO)",
+                            Role = 0,
+                            SupervisorId = 1
                         });
                 });
 
