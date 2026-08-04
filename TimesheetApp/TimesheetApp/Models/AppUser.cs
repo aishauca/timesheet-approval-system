@@ -18,7 +18,7 @@ public class AppUser
     public string Email { get; set; } = string.Empty;
 
     /// <summary>
-    /// Entra's "oid" claim — an immutable GUID identifying this person in the
+    /// Entra's "oid" claim  an immutable GUID identifying this person in the
     /// directory. Null until their first SSO sign-in, and null forever for
     /// demo accounts that have no directory entry.
     ///

@@ -28,15 +28,7 @@ public sealed class ExternalSignInService : IExternalSignInService
         ClaimsPrincipal externalPrincipal,
         CancellationToken cancellationToken = default)
     {
-        // ---- 1. Pull the three claims we need out of the ID token ----------
-        //
-        // "oid" is Entra's permanent, immutable id for the person.
-        // "tid" is the directory the token came from.
-        // "preferred_username" is normally the sign-in address.
-        //
-        // The second lookup in each pair is the v1 endpoint's long claim name.
-        // We ask for v2.0, so the short name should always win — the fallback
-        // just turns a silent null into a working login if that ever changes.
+       
         var objectId = externalPrincipal.FindFirst("oid")?.Value
             ?? externalPrincipal.FindFirst(
                 "http://schemas.microsoft.com/identity/claims/objectidentifier")?.Value;
@@ -55,21 +47,14 @@ public sealed class ExternalSignInService : IExternalSignInService
             return ExternalSignInResult.Fail("missing_claims");
         }
 
-        // ---- 2. Tenant guard ----------------------------------------------
-        //
-        // The app registration is single-tenant, so Entra already blocks other
-        // directories. This is defence in depth: if someone later changes the
-        // Authority to the /common multi-tenant endpoint to "make testing
-        // easier", this check turns that mistake into a rejected login instead
-        // of accepting every Microsoft work account in the world.
+     
         if (!string.Equals(tenantId, _options.TenantId, StringComparison.OrdinalIgnoreCase))
         {
             _logger.LogWarning("SSO rejected: token came from tenant {Tenant}.", tenantId);
             return ExternalSignInResult.Fail("wrong_tenant");
         }
 
-        // ---- 3. Domain guard -----------------------------------------------
-        //
+       
         // This is the check that actually enforces "@ucentralasia.org only".
         // Entra allows guest (B2B) accounts: an admin can invite
         // someone@gmail.com into this directory, and their token carries OUR
@@ -81,7 +66,7 @@ public sealed class ExternalSignInService : IExternalSignInService
             return ExternalSignInResult.Fail("wrong_domain");
         }
 
-        // ---- 4. Find the local user ----------------------------------------
+        //  Find the local user ----------------------------------------
         //
         // Look up by oid first, because email addresses change and oid does
         // not. Fall back to email only for a row that has never been bound to
@@ -103,7 +88,7 @@ public sealed class ExternalSignInService : IExternalSignInService
             return ExternalSignInResult.Fail("not_provisioned");
         }
 
-        // ---- 5. Bind the account on first SSO login ------------------------
+        // ----  Bind the account on first SSO login ------------------------
         if (user.EntraObjectId is null)
         {
             user.EntraObjectId = objectId;
@@ -111,7 +96,7 @@ public sealed class ExternalSignInService : IExternalSignInService
             _logger.LogInformation("Bound Entra object id to AppUser {UserId}.", user.Id);
         }
 
-        // ---- 6. Build OUR principal from OUR database row ------------------
+        // ----  Build OUR principal from OUR database row ------------------
         //
         // Note what is NOT here: nothing from Entra ends up in the cookie.
         // Id, name, email and role all come from the AppUsers row, so every
