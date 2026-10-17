@@ -20,16 +20,27 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Timesheet" asp-action="My">My timesheet</a>
-
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Supervisor" asp-action="Queue">Approvals</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Hr" asp-action="Approved">HR</a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Timesheet" asp-action="My">My timesheet</a>
+                            </li>
+                        }
+                        @* Nav links are hidden by role for usability only. The
+                           security control is [Authorize(Roles = ...)] on the
+                           controller — a hidden link is not a permission check. *@
+                        @if (User.IsInRole("Supervisor"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Supervisor" asp-action="Queue">Approvals</a>
+                            </li>
+                        }
+                        @if (User.IsInRole("HR"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Hr" asp-action="Approved">HR</a>
+                            </li>
+                        }
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
@@ -38,14 +49,14 @@
                         </li>
                     </ul>
                     <ul class="navbar-nav">
-                        @if (Context.Session.GetInt32("UserId") is int)
+                        @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item d-flex align-items-center">
-                                <span class="nav-link text-dark">@Context.Session.GetString("UserName")</span>
+                                <span class="nav-link text-dark">@User.Identity.Name</span>
                             </li>
                             <li class="nav-item d-flex align-items-center">
                                 <form asp-controller="Account" asp-action="Logout" method="post">
-                                    <button type="submit" class="btn btn-link nav-link text-dark">Switch user</button>
+                                    <button type="submit" class="btn btn-link nav-link text-dark">Sign out</button>
                                 </form>
                             </li>
                         }

@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+
+<h1>Access denied</h1>
+
+<p class="text-muted">@ViewData["Reason"]</p>
+
+<a asp-controller="Account" asp-action="Login" class="btn btn-secondary">Back to sign in</a>

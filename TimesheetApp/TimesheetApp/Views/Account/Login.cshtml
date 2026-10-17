@@ -1,19 +1,63 @@
-﻿@model List<TimesheetApp.Models.AppUser>
+@model List<TimesheetApp.Models.AppUser>
+@inject IWebHostEnvironment Env
 
 @{
-    ViewData["Title"] = "Switch user";
+    ViewData["Title"] = "Sign in";
 }
 
-<h1>Who are you?</h1>
-<p class="text-muted">Prototype fake login — pick a user. No passwords.</p>
+<h1>Sign in</h1>
 
-<div class="list-group" style="max-width: 420px;">
-    @foreach (var user in Model)
-    {
-        <form asp-controller="Account" asp-action="Select" method="post" class="list-group-item d-flex justify-content-between align-items-center">
-            <input type="hidden" name="id" value="@user.Id" />
-            <span>@user.Name</span>
-            <button type="submit" class="btn btn-sm btn-primary">Log in</button>
-        </form>
-    }
+@if (Context.Request.Query["error"] == "sso_failed")
+{
+    <div class="alert alert-danger" style="max-width: 520px;">
+        Microsoft sign-in did not complete. Please try again.
+    </div>
+}
+
+<div class="mb-4" style="max-width: 520px;">
+    <form asp-controller="Account" asp-action="ExternalLogin" method="post"
+          asp-route-returnUrl="@Context.Request.Query["returnUrl"]">
+        <button type="submit" class="btn btn-outline-dark">
+            Sign in with Microsoft
+        </button>
+    </form>
+    <p class="text-muted small mt-2 mb-0">
+        UCA staff only — use your @@ucentralasia.org account.
+    </p>
 </div>
+
+@if (Env.IsDevelopment())
+{
+    <div class="card border-warning" style="max-width: 520px;">
+        <div class="card-header bg-warning">
+            Development only — switch user
+        </div>
+        <div class="card-body">
+            <p class="text-muted small mb-3">
+                No passwords. This panel is not rendered outside Development, and
+                the Select action returns 404 there even if the request is forged.
+            </p>
+            <div class="list-group">
+                @foreach (var user in Model)
+                {
+                    <form asp-controller="Account" asp-action="Select" method="post"
+                          class="list-group-item d-flex justify-content-between align-items-center">
+                        @* The form tag helper emits the antiforgery token
+                           automatically for method="post" — adding it by hand
+                           here would produce a duplicate hidden field. *@
+                        <input type="hidden" name="id" value="@user.Id" />
+                        <span>
+                            @user.Name
+                            <small class="text-muted d-block">@user.Email — @user.Role</small>
+                        </span>
+                        <button type="submit" class="btn btn-sm btn-primary">Log in</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p class="text-muted">No sign-in method is configured for this environment yet.</p>
+}

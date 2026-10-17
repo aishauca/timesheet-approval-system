@@ -1,10 +1,17 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using TimesheetApp.Auth;
 using TimesheetApp.Data;
 using TimesheetApp.Models;
 
 namespace TimesheetApp.Controllers;
 
+// Previously this controller checked only "are these sheets mine to approve",
+// never "are you a Supervisor". An Employee reaching /Supervisor/Queue simply
+// got an empty list — not a leak, but an inconsistent guard compared with
+// HrController. The role gate is now explicit and matches HR's.
+[Authorize(Roles = nameof(Role.Supervisor))]
 public class SupervisorController : Controller
 {
     private readonly AppDbContext _db;
@@ -14,7 +21,7 @@ public class SupervisorController : Controller
         _db = db;
     }
 
-    private int? CurrentUserId => HttpContext.Session.GetInt32("UserId");
+    private int? CurrentUserId => User.GetUserId();
 
     public async Task<IActionResult> Queue()
     {
